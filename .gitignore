@@ -1,0 +1,28 @@
+# Environment & Secrets (NEVER commit real tokens/passwords)
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Python / Backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Next.js / Frontend
+node_modules/
+.next/
+out/
+dist/
+next-env.d.ts
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

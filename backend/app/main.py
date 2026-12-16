@@ -2,11 +2,13 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 import logging
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import Base, SessionLocal, engine, ensure_schema_columns
+from app.database import Base, SessionLocal, engine, ensure_schema_columns, get_db
 from app.routers import admin, line_webhook, public
 from app.services.reminder_service import process_due_reminders
 from app.services.seed import seed_initial_data
@@ -63,5 +65,6 @@ app.include_router(line_webhook.router)
 
 
 @app.get("/health")
-def health_check():
-    return {"status": "ok", "line_mock_mode": settings.line_mock_mode}
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "connected", "line_mock_mode": settings.line_mock_mode}

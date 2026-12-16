@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.config import settings
-from app.database import Base, get_db
+from app.database import Base, get_db, normalize_database_url
 from app.main import app
 from app.models import Booking, BookingStatus
 from app.services.reminder_service import process_due_reminders
@@ -101,6 +101,12 @@ def test_admin_auth_protection_and_password_change(client: TestClient):
 
 
 def test_shop_defaults_and_editable_name(client: TestClient):
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+    assert health.json()["database"] == "connected"
+    assert normalize_database_url("postgres://user:pass@host/db") == "postgresql://user:pass@host/db"
+
     res = client.get("/api/shop")
     assert res.status_code == 200
     data = res.json()

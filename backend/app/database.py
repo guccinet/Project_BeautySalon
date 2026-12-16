@@ -10,9 +10,27 @@ class Base(DeclarativeBase):
     """Base class for SQLAlchemy ORM models."""
 
 
-def _make_engine(database_url: str):
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    return create_engine(database_url, connect_args=connect_args, future=True)
+def normalize_database_url(database_url: str) -> str:
+    url = database_url.strip()
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://") :]
+    return url
+
+
+def _make_engine(database_url: str) -> Engine:
+    normalized = normalize_database_url(database_url)
+    if normalized.startswith("sqlite"):
+        return create_engine(
+            normalized,
+            connect_args={"check_same_thread": False},
+            future=True,
+        )
+    return create_engine(
+        normalized,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        future=True,
+    )
 
 
 engine = _make_engine(settings.database_url)

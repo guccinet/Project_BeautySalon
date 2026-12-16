@@ -119,3 +119,24 @@ npm run build
    - `backend/.env`: ตั้ง `LINE_MOCK_MODE=false`, ใส่ `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_OWNER_USER_ID` (รหัส `U...` 33 ตัว — พิมพ์ `ดูไอดี` ในแชท LINE OA เพื่อดูได้), `LINE_LIFF_ID`, และอัปเดต `CORS_ORIGINS`
    - `frontend/.env.local`: ใส่ `NEXT_PUBLIC_LIFF_ID=<LIFF_ID>` (เว้น `NEXT_PUBLIC_API_URL=` ว่างไว้)
 5. รีสตาร์ท Backend และ Frontend แล้วกด **Verify** ที่ Webhook URL
+
+---
+
+## การ Deploy ขึ้น Cloud (สายฟรี: Neon + Render + Vercel)
+
+1. **Database (PostgreSQL ฟรี บน Neon):**
+   - สร้างโปรเจ็คบน [Neon](https://neon.tech) แล้วคัดลอก Connection String (`postgresql://...`) เก็บไว้สำหรับใส่ใน `DATABASE_URL`
+2. **Backend (`FastAPI` ฟรี บน Render):**
+   - เชื่อมต่อ Repo บน [Render](https://render.com) โดยเลือกใช้ไฟล์ `render.yaml` (Blueprint) หรือสร้าง Web Service ตั้ง Root Directory เป็น `backend`
+   - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - ตั้งค่า Environment Variables: `DATABASE_URL`, `ADMIN_PASSWORD`, `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_OWNER_USER_ID`, `LINE_LIFF_ID`, `CORS_ORIGINS` (ใส่ URL ของ Vercel)
+3. **Frontend (`Next.js` ฟรี บน Vercel):**
+   - Import Repo บน [Vercel](https://vercel.com) ตั้ง Root Directory เป็น `frontend`
+   - ตั้งค่า Environment Variables:
+     - `NEXT_PUBLIC_LIFF_ID=<LIFF_ID>`
+     - `BACKEND_INTERNAL_URL=https://<render-service>.onrender.com`
+     - `NEXT_PUBLIC_API_URL=` (เว้นว่างไว้เพื่อใช้ Proxy `/api/*`)
+4. **อัปเดต LINE Developers Console ด้วย URL ถาวร:**
+   - **Webhook URL:** `https://<render-service>.onrender.com/api/line/webhook` (กด Verify)
+   - **LIFF Endpoint URL:** `https://<vercel-app>.vercel.app/liff/booking`
+5. *(ตัวเลือกเสริมสำหรับ Render Free)* ตั้ง [cron-job.org](https://cron-job.org) (ฟรี) ยิง `GET https://<render-service>.onrender.com/health` ทุกๆ 10 นาที เพื่อช่วยปลุกเซิร์ฟเวอร์ไม่ให้หลับและให้ตัวแจ้งเตือน 30 นาทีทำงานต่อเนื่อง
